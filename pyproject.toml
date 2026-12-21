@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scientific-artifact-gate"
+version = "0.1.0"
+description = "Span-verified scientific claim extraction; pre-release gate contracts"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pydantic==2.12.3", "PyYAML==6.0.3", "defusedxml==0.7.1"]
+
+[dependency-groups]
+dev = ["pytest==9.0.3", "jsonschema==4.25.1"]
+
+[project.scripts]
+artifact-gate = "artifact_gate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/artifact_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

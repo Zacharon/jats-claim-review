@@ -1,0 +1,6 @@
+{
+  "endpoint": "http://127.0.0.1:11434",
+  "model": "gemma2:2b",
+  "digest": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+  "timeout": 90
+}

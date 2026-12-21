@@ -1,0 +1,31 @@
+schema_version: '1.0'
+id: author-draft-v1
+imports: []
+default_action: reject
+human_override:
+  allowed: false
+  require_identity: true
+  require_reason: true
+  require_authorization_receipt: true
+overrides: {}
+rules:
+  - id: central-contradiction
+    when:
+      central: true
+      classes: [numeric_consistency, citation_support, retracted_source]
+      states: [contradicts]
+    action: reject
+    reason: A checked central claim is contradicted by accessible evidence.
+  - id: central-insufficient
+    when:
+      central: true
+      classes: [numeric_consistency, citation_support, retracted_source]
+      states: [insufficient]
+    action: reject
+    reason: Accessible evidence is insufficient for this enabled check.
+  - id: inaccessible-source
+    when:
+      classes: [citation_support, retracted_source]
+      states: [unverifiable]
+    action: warn
+    reason: Source access failed; report unknown separately from insufficient evidence.

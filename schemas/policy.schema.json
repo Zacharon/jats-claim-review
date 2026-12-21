@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ClaimClass": {
+      "enum": [
+        "numeric_consistency",
+        "citation_support",
+        "retracted_source"
+      ],
+      "title": "ClaimClass",
+      "type": "string"
+    },
+    "ClaimState": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "insufficient",
+        "unverifiable"
+      ],
+      "title": "ClaimState",
+      "type": "string"
+    },
+    "Match": {
+      "additionalProperties": false,
+      "properties": {
+        "central": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Central"
+        },
+        "classes": {
+          "items": {
+            "$ref": "#/$defs/ClaimClass"
+          },
+          "minItems": 1,
+          "title": "Classes",
+          "type": "array"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/ClaimState"
+          },
+          "minItems": 1,
+          "title": "States",
+          "type": "array"
+        },
+        "confidence_below": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence Below"
+        }
+      },
+      "required": [
+        "classes",
+        "states"
+      ],
+      "title": "Match",
+      "type": "object"
+    },
+    "OverridePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "default": false,
+          "title": "Allowed",
+          "type": "boolean"
+        },
+        "require_identity": {
+          "const": true,
+          "default": true,
+          "title": "Require Identity",
+          "type": "boolean"
+        },
+        "require_reason": {
+          "const": true,
+          "default": true,
+          "title": "Require Reason",
+          "type": "boolean"
+        },
+        "require_authorization_receipt": {
+          "const": true,
+          "default": true,
+          "title": "Require Authorization Receipt",
+          "type": "boolean"
+        }
+      },
+      "title": "OverridePolicy",
+      "type": "object"
+    },
+    "PolicyImport": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "PolicyImport",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Match"
+        },
+        "action": {
+          "enum": [
+            "reject",
+            "warn",
+            "ignore"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "action",
+        "reason"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Id",
+      "type": "string"
+    },
+    "imports": {
+      "items": {
+        "$ref": "#/$defs/PolicyImport"
+      },
+      "title": "Imports",
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "overrides": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Overrides",
+      "type": "object"
+    },
+    "default_action": {
+      "default": "reject",
+      "enum": [
+        "accept",
+        "reject"
+      ],
+      "title": "Default Action",
+      "type": "string"
+    },
+    "human_override": {
+      "$ref": "#/$defs/OverridePolicy"
+    }
+  },
+  "required": [
+    "id",
+    "imports",
+    "rules",
+    "overrides",
+    "human_override"
+  ],
+  "title": "Policy",
+  "type": "object"
+}

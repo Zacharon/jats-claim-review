@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/$defs/Span"
+        },
+        "section": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Section",
+          "type": "string"
+        },
+        "central": {
+          "title": "Central",
+          "type": "boolean"
+        },
+        "central_reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Central Reason",
+          "type": "string"
+        },
+        "tagger_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Tagger Version",
+          "type": "string"
+        },
+        "eligible_classes": {
+          "items": {
+            "$ref": "#/$defs/ClaimClass"
+          },
+          "title": "Eligible Classes",
+          "type": "array"
+        },
+        "extraction_confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Extraction Confidence",
+          "type": "number"
+        },
+        "confidence_kind": {
+          "enum": [
+            "heuristic_uncalibrated",
+            "model_uncalibrated",
+            "manual_uncalibrated"
+          ],
+          "title": "Confidence Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "section",
+        "central",
+        "central_reason",
+        "tagger_version",
+        "eligible_classes",
+        "extraction_confidence",
+        "confidence_kind"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ClaimClass": {
+      "enum": [
+        "numeric_consistency",
+        "citation_support",
+        "retracted_source"
+      ],
+      "title": "ClaimClass",
+      "type": "string"
+    },
+    "ClaimState": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "insufficient",
+        "unverifiable"
+      ],
+      "title": "ClaimState",
+      "type": "string"
+    },
+    "Classification": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "claim_class": {
+          "$ref": "#/$defs/ClaimClass"
+        },
+        "state": {
+          "$ref": "#/$defs/ClaimState"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "claim_spans": {
+          "items": {
+            "$ref": "#/$defs/Span"
+          },
+          "minItems": 1,
+          "title": "Claim Spans",
+          "type": "array"
+        },
+        "evidence_spans": {
+          "items": {
+            "$ref": "#/$defs/Span"
+          },
+          "title": "Evidence Spans",
+          "type": "array"
+        },
+        "access_failures": {
+          "items": {
+            "$ref": "#/$defs/SourceAccess"
+          },
+          "title": "Access Failures",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "claim_id",
+        "claim_class",
+        "state",
+        "confidence",
+        "claim_spans",
+        "evidence_spans",
+        "access_failures",
+        "provenance"
+      ],
+      "title": "Classification",
+      "type": "object"
+    },
+    "Override": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Identity",
+          "type": "string"
+        },
+        "identity_issuer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Identity Issuer",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "recorded_at": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "prior_decision_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prior Decision Sha256",
+          "type": "string"
+        },
+        "rule_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Rule Ids",
+          "type": "array"
+        },
+        "from_outcome": {
+          "enum": [
+            "accept",
+            "reject"
+          ],
+          "title": "From Outcome",
+          "type": "string"
+        },
+        "to_outcome": {
+          "enum": [
+            "accept",
+            "reject"
+          ],
+          "title": "To Outcome",
+          "type": "string"
+        },
+        "authorization_receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Authorization Receipt Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "identity_issuer",
+        "reason",
+        "recorded_at",
+        "prior_decision_sha256",
+        "rule_ids",
+        "from_outcome",
+        "to_outcome",
+        "authorization_receipt_sha256"
+      ],
+      "title": "Override",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "implementation": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Implementation",
+          "type": "string"
+        },
+        "model": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Model",
+          "type": "string"
+        },
+        "model_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Digest"
+        },
+        "prompt_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "prompt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "implementation",
+        "model",
+        "model_digest",
+        "prompt_version",
+        "prompt_sha256",
+        "parameters"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SourceAccess": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "inaccessible",
+            "unparseable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "status",
+        "reason"
+      ],
+      "title": "SourceAccess",
+      "type": "object"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "properties": {
+        "document_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Document Sha256",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_sha256",
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "Span",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "accept",
+        "reject"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "artifact": {
+      "$ref": "#/$defs/Artifact"
+    },
+    "evidence_package": {
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "title": "Evidence Package",
+      "type": "array"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "classifications": {
+      "items": {
+        "$ref": "#/$defs/Classification"
+      },
+      "title": "Classifications",
+      "type": "array"
+    },
+    "extraction_provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "mapper_provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "policy_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Policy Sha256",
+      "type": "string"
+    },
+    "policy_bundle": {
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "minItems": 1,
+      "title": "Policy Bundle",
+      "type": "array"
+    },
+    "failed_rule_ids": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Failed Rule Ids",
+      "type": "array"
+    },
+    "overrides": {
+      "items": {
+        "$ref": "#/$defs/Override"
+      },
+      "title": "Overrides",
+      "type": "array"
+    }
+  },
+  "required": [
+    "outcome",
+    "artifact",
+    "evidence_package",
+    "claims",
+    "classifications",
+    "extraction_provenance",
+    "mapper_provenance",
+    "policy_sha256",
+    "policy_bundle",
+    "failed_rule_ids",
+    "overrides"
+  ],
+  "title": "Decision",
+  "type": "object"
+}
